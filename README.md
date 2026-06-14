@@ -1,4 +1,4 @@
-# FMC Fitness Maniac Club - Personal Finance Manager
+# BahiKhata - FMC Fitness Maniac Club Personal Finance Manager
 
 A premium, modern, responsive, and frontend-only Personal Finance Management System custom-tailored for **FMC Fitness Maniac Club**. 
 
