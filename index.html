@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FMC Fitness Maniac Club - Finance Manager</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="index.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Print Only Header (Visible during A4 Print / PDF generation) -->
+  <div class="print-only-header">
+    <h1>FMC FITNESS MANIAC CLUB</h1>
+    <p>Owners: Yawar Hasan & Anuradha Sisodiya | Phone: 08770459713</p>
+    <p>Address: Near Rukhmani Devi School, Singarcholi, Data Colony, Lalghati, Bhopal, MP 462030</p>
+    <h3 style="margin-top: 15px; text-transform: uppercase;" id="print-report-title">Financial Summary Report</h3>
+    <p style="font-size: 8pt; margin-top: 5px;">Report Generated: <span id="print-date"></span></p>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <i data-lucide="dumbbell"></i>
+        </div>
+        <div class="brand-info">
+          <h2>FMC Gym</h2>
+          <p>Fitness Maniac Club</p>
+        </div>
+      </div>
+      
+      <nav class="sidebar-menu">
+        <a class="menu-item active" data-tab="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </a>
+        <a class="menu-item" data-tab="transactions">
+          <i data-lucide="receipt"></i>
+          <span>Transactions Ledger</span>
+        </a>
+        <a class="menu-item" data-tab="reports">
+          <i data-lucide="file-bar-chart-2"></i>
+          <span>Reports & Exports</span>
+        </a>
+        <a class="menu-item" data-tab="settings">
+          <i data-lucide="sliders"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div><strong>FMC Lalghati</strong></div>
+        <div style="margin-top: 4px;">Bhopal, MP 462030</div>
+        <div style="margin-top: 2px;">Ph: 08770459713</div>
+        <div class="gym-owner-info">
+          Owners: Yawar & Anuradha
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <main class="main-wrapper">
+      
+      <!-- Top Header -->
+      <header class="app-header">
+        <div class="header-title-container">
+          <button class="menu-toggle" id="menu-toggle-btn" aria-label="Toggle Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <h1 class="header-title" id="page-title">Dashboard</h1>
+        </div>
+        
+        <div class="header-actions">
+          <!-- Quick Role Switcher -->
+          <div class="role-selector-container">
+            <span class="role-label">Role:</span>
+            <select id="role-select" class="role-select" aria-label="Switch User Role">
+              <option value="owner">Owner (Yawar / Anuradha)</option>
+              <option value="admin">Administrator</option>
+              <option value="receptionist">Receptionist</option>
+            </select>
+          </div>
+          
+          <!-- Add Transaction CTA -->
+          <button class="btn btn-primary" id="add-transaction-btn">
+            <i data-lucide="plus"></i>
+            <span>Add Transaction</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="content-area">
+        
+        <!-- DASHBOARD TAB -->
+        <section id="dashboard-tab" class="page-tab active">
+          <!-- Summary Metrics Cards -->
+          <div class="metrics-grid">
+            <div class="metric-card income-theme" id="widget-total-income-card">
+              <div class="metric-header">
+                <span class="metric-title">Total Income</span>
+                <div class="metric-icon"><i data-lucide="trending-up"></i></div>
+              </div>
+              <div class="metric-value" id="widget-total-income">₹0.00</div>
+              <div class="metric-trend up" id="widget-income-trend">
+                <i data-lucide="arrow-up-right"></i> <span>All-time Gym collections</span>
+              </div>
+            </div>
+            
+            <div class="metric-card expense-theme role-owner-admin" id="widget-total-expenses-card">
+              <div class="metric-header">
+                <span class="metric-title">Total Expenses</span>
+                <div class="metric-icon"><i data-lucide="trending-down"></i></div>
+              </div>
+              <div class="metric-value" id="widget-total-expenses">₹0.00</div>
+              <div class="metric-trend down" id="widget-expenses-trend">
+                <i data-lucide="arrow-down-left"></i> <span>Rent, Salary & Upkeep</span>
+              </div>
+            </div>
+            
+            <div class="metric-card income-theme role-owner-admin" id="widget-net-profit-card">
+              <div class="metric-header">
+                <span class="metric-title">Net Profit</span>
+                <div class="metric-icon" id="widget-net-profit-icon"><i data-lucide="dollar-sign"></i></div>
+              </div>
+              <div class="metric-value" id="widget-net-profit">₹0.00</div>
+              <div class="metric-trend" id="widget-net-profit-trend">
+                <i data-lucide="wallet"></i> <span>Remaining business margin</span>
+              </div>
+            </div>
+            
+            <div class="metric-card neutral-theme" id="widget-today-collection-card">
+              <div class="metric-header">
+                <span class="metric-title">Today's Collection</span>
+                <div class="metric-icon"><i data-lucide="calendar"></i></div>
+              </div>
+              <div class="metric-value" id="widget-today-collection">₹0.00</div>
+              <div class="metric-trend neutral">
+                <i data-lucide="check-circle-2"></i> <span>Collected today</span>
+              </div>
+            </div>
+            
+            <div class="metric-card neutral-theme" id="widget-monthly-collection-card">
+              <div class="metric-header">
+                <span class="metric-title">Monthly Collection</span>
+                <div class="metric-icon"><i data-lucide="bar-chart-3"></i></div>
+              </div>
+              <div class="metric-value" id="widget-monthly-collection">₹0.00</div>
+              <div class="metric-trend neutral" id="widget-monthly-collection-trend">
+                <i data-lucide="activity"></i> <span>This calendar month</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row (Hidden for Receptionist to safeguard sensitive data) -->
+          <div class="charts-container-row role-owner-admin">
+            <div class="dashboard-card">
+              <div class="card-title-container">
+                <h3 class="card-title"><i data-lucide="bar-chart-3"></i> Income vs Expense</h3>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="income-expense-chart"></canvas>
+              </div>
+            </div>
+            
+            <div class="dashboard-card">
+              <div class="card-title-container">
+                <h3 class="card-title"><i data-lucide="line-chart"></i> Monthly Revenue Trend</h3>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="monthly-revenue-chart"></canvas>
+              </div>
+            </div>
+            
+            <div class="dashboard-card">
+              <div class="card-title-container">
+                <h3 class="card-title"><i data-lucide="pie-chart"></i> Expense Breakdown</h3>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="expense-pie-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Transactions list -->
+          <div class="card-grid">
+            <div class="dashboard-card" style="grid-column: span 2;">
+              <div class="card-title-container">
+                <h3 class="card-title"><i data-lucide="clock"></i> Recent Transactions</h3>
+                <button class="btn btn-secondary btn-sm" id="dashboard-view-all-btn">View All Ledger</button>
+              </div>
+              
+              <div class="recent-transactions-list" id="recent-transactions-container">
+                <!-- Injected dynamically by app.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TRANSACTIONS LEDGER TAB -->
+        <section id="transactions-tab" class="page-tab">
+          <!-- Advanced Search & Filter Panel -->
+          <div class="filter-panel">
+            <div class="filter-grid">
+              <div class="form-group">
+                <label for="filter-search">Search Keyword</label>
+                <input type="text" id="filter-search" class="form-control" placeholder="Search Member Name, Notes...">
+              </div>
+              <div class="form-group">
+                <label for="filter-type">Type</label>
+                <select id="filter-type" class="form-control">
+                  <option value="all">All Transactions</option>
+                  <option value="income">Income Only</option>
+                  <option value="expense">Expense Only</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="filter-category">Category</label>
+                <select id="filter-category" class="form-control">
+                  <option value="all">All Categories</option>
+                  <!-- Populated dynamically via JS based on type -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="filter-payment-mode">Payment Mode</label>
+                <select id="filter-payment-mode" class="form-control">
+                  <option value="all">All Modes</option>
+                  <option value="UPI">UPI (GPay/PhonePe)</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Card</option>
+                  <option value="Net Banking">Net Banking</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="filter-start-date">Start Date</label>
+                <input type="date" id="filter-start-date" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="filter-end-date">End Date</label>
+                <input type="date" id="filter-end-date" class="form-control">
+              </div>
+            </div>
+            
+            <div class="filter-actions-row">
+              <button class="btn btn-secondary btn-sm" id="filter-reset-btn">
+                <i data-lucide="refresh-cw"></i> Reset Filters
+              </button>
+              <button class="btn btn-primary btn-sm" id="filter-apply-btn">
+                <i data-lucide="search"></i> Apply Filters
+              </button>
+            </div>
+          </div>
+
+          <!-- Transaction list controller bar -->
+          <div class="card-title-container" style="margin-bottom: 15px;">
+            <div>
+              <span id="filtered-totals-label" style="font-size: 0.9rem; color: var(--text-secondary);">
+                Showing 0 transactions
+              </span>
+            </div>
+            <div class="action-buttons">
+              <button class="btn btn-secondary btn-sm" id="btn-export-csv">
+                <i data-lucide="download"></i> Export CSV
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btn-print-pdf">
+                <i data-lucide="printer"></i> Print / Save PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Data Table container -->
+          <div class="table-container">
+            <table class="data-table" id="transactions-data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Member / Payee</th>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Mode</th>
+                  <th>Handled By</th>
+                  <th class="action-header">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="transactions-table-body">
+                <!-- Injected dynamically by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- REPORTS TAB -->
+        <section id="reports-tab" class="page-tab">
+          <!-- Large printable reports summary -->
+          <div class="reports-summary-grid">
+            <div class="summary-stats-box">
+              <h3 class="summary-stats-title">Gym Revenues & Assets</h3>
+              <div class="stats-row">
+                <span class="stats-label">Total Membership Sales</span>
+                <span class="stats-val income" id="rpt-membership-sales">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Total Renewals Collected</span>
+                <span class="stats-val income" id="rpt-renewal-sales">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Personal Training Collections</span>
+                <span class="stats-val income" id="rpt-pt-sales">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Supplements Shop Sales</span>
+                <span class="stats-val income" id="rpt-supplement-sales">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Admission Fees Collected</span>
+                <span class="stats-val income" id="rpt-admission-sales">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Other Incomes</span>
+                <span class="stats-val income" id="rpt-other-sales">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Gross Gym Revenue</span>
+                <span class="stats-val income" id="rpt-gross-revenue" style="font-weight: 700;">₹0.00</span>
+              </div>
+            </div>
+            
+            <div class="summary-stats-box role-owner-admin">
+              <h3 class="summary-stats-title">Gym Expense Breakdown</h3>
+              <div class="stats-row">
+                <span class="stats-label">Rent Expenses</span>
+                <span class="stats-val expense" id="rpt-expense-rent">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Electricity & Utilities</span>
+                <span class="stats-val expense" id="rpt-expense-electricity">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Salaries (Trainers & Staff)</span>
+                <span class="stats-val expense" id="rpt-expense-salary">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Equipment Purchase / Lease</span>
+                <span class="stats-val expense" id="rpt-expense-equip-buy">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Equipment Service & Maintenance</span>
+                <span class="stats-val expense" id="rpt-expense-equip-maint">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Marketing & Campaigns</span>
+                <span class="stats-val expense" id="rpt-expense-marketing">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Internet / Water / Misc</span>
+                <span class="stats-val expense" id="rpt-expense-misc">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Gross Operational Costs</span>
+                <span class="stats-val expense" id="rpt-gross-expenses" style="font-weight: 700;">₹0.00</span>
+              </div>
+            </div>
+
+            <div class="summary-stats-box role-owner-admin">
+              <h3 class="summary-stats-title">Payment Mode Distribution</h3>
+              <div class="stats-row">
+                <span class="stats-label">UPI collections</span>
+                <span class="stats-val" id="rpt-mode-upi" style="color: #60a5fa;">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Cash collections</span>
+                <span class="stats-val" id="rpt-mode-cash" style="color: #fca5a5;">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Card collections</span>
+                <span class="stats-val" id="rpt-mode-card" style="color: #c084fc;">₹0.00</span>
+              </div>
+              <div class="stats-row">
+                <span class="stats-label">Bank Transfer collections</span>
+                <span class="stats-val" id="rpt-mode-net" style="color: #fde047;">₹0.00</span>
+              </div>
+              <div class="stats-row" style="margin-top: 50px;">
+                <span class="stats-label">Net Profit / Loss</span>
+                <span class="stats-val" id="rpt-net-margin" style="font-size: 1.15rem;">₹0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Printable Ledger Details for formal reporting -->
+          <div class="dashboard-card" style="margin-bottom: 24px;">
+            <div class="card-title-container">
+              <h3 class="card-title"><i data-lucide="list"></i> Complete Ledger Log</h3>
+              <button class="btn btn-primary btn-sm btn-print-pdf-trigger">
+                <i data-lucide="printer"></i> Print Sheet
+              </button>
+            </div>
+            
+            <div class="table-container" style="border: none; margin-bottom: 0;">
+              <table class="data-table" id="reports-ledger-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Member / Payee</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Mode</th>
+                    <th>Handled By</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-ledger-body">
+                  <!-- Injected dynamically by app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS TAB -->
+        <section id="settings-tab" class="page-tab">
+          <!-- Club Information Card -->
+          <div class="settings-section">
+            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 16px;">Gym Profile Info</h2>
+            <div class="settings-row">
+              <div class="settings-desc">
+                <h3>Club Name</h3>
+                <p>Corporate identity of the facility</p>
+              </div>
+              <div style="font-weight: 700; color: var(--primary-neon);">FMC Fitness Maniac Club</div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-desc">
+                <h3>Gym Owners</h3>
+                <p>Partners in ownership</p>
+              </div>
+              <div style="text-align: right;">
+                <div>Yawar Hasan</div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">Anuradha Sisodiya</div>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-desc">
+                <h3>Facility Address</h3>
+                <p>Physical coordinates</p>
+              </div>
+              <div style="text-align: right; max-width: 250px; font-size: 0.85rem; color: var(--text-secondary);">
+                Near Rukhmani Devi School, Singarcholi, Data Colony, Lalghati, Bhopal, MP 462030
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-desc">
+                <h3>Contact Phone</h3>
+                <p>Support & Member enquiries line</p>
+              </div>
+              <div style="font-weight: 600;">08770459713</div>
+            </div>
+          </div>
+
+          <!-- Data Administration Actions -->
+          <div class="settings-section">
+            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 16px; color: var(--loss-color);">Data Operations</h2>
+            
+            <div class="settings-row">
+              <div class="settings-desc">
+                <h3>Seed Demo Data</h3>
+                <p>Pre-populate the system with 30 days of realistic collections, rent, and trainer salary transactions. Perfect for demonstration purposes.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-seed-data">
+                <i data-lucide="database"></i> Seed Gym Data
+              </button>
+            </div>
+            
+            <div class="settings-row">
+              <div class="settings-desc">
+                <h3>Reset Database</h3>
+                <p style="color: var(--loss-color);">Wipe all transactions in browser storage. This cannot be undone.</p>
+              </div>
+              <button class="btn btn-danger btn-sm" id="btn-reset-db">
+                <i data-lucide="trash-2"></i> Wipe Storage
+              </button>
+            </div>
+          </div>
+
+          <!-- Role Explanations -->
+          <div class="settings-section">
+            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 16px;">Privilege Model Matrix</h2>
+            <div class="table-container" style="border: 1px solid var(--border-color); margin-bottom: 0;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Role</th>
+                    <th>Permissions Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Owner</strong></td>
+                    <td><span class="badge badge-income" style="background: rgba(163,230,53,0.1); color: var(--primary-neon);">Full Access</span> All charts, metrics, summaries, complete logs, add, edit, delete.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Administrator</strong></td>
+                    <td><span class="badge badge-income" style="background: rgba(163,230,53,0.1); color: var(--primary-neon);">Full Access</span> Access aligned with Owner permissions for system configuration.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Receptionist</strong></td>
+                    <td><span class="badge badge-expense" style="background: rgba(249,115,22,0.1); color: var(--expense-color);">Limited Access</span> Adding collection entries. Restricted from editing/deleting ledger history, viewing general expenditure metrics, and profit margins.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ADD / EDIT TRANSACTION MODAL -->
+  <div class="modal-overlay" id="transaction-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Add Income</h2>
+        <button class="modal-close" id="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <form id="transaction-form" novalidate>
+          <input type="hidden" id="tx-id">
+          
+          <!-- Type Toggler (Income vs Expense) -->
+          <div class="transaction-type-toggle" id="modal-type-toggle-container">
+            <button type="button" class="type-btn income-active active" id="type-income-btn">INCOME</button>
+            <button type="button" class="type-btn expense-active" id="type-expense-btn">EXPENSE</button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="tx-date">Transaction Date *</label>
+              <input type="date" id="tx-date" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="tx-amount">Amount (INR) *</label>
+              <input type="number" id="tx-amount" class="form-control" placeholder="0.00" min="0.01" step="0.01" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="tx-name" id="label-tx-name">Member Name *</label>
+            <input type="text" id="tx-name" class="form-control" placeholder="Enter Full Name" required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div class="form-group">
+              <label for="tx-category">Category *</label>
+              <select id="tx-category" class="form-control" required>
+                <!-- Filled dynamically via JS depending on selection -->
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="tx-mode">Payment Method *</label>
+              <select id="tx-mode" class="form-control" required>
+                <option value="UPI">UPI (GPay/PhonePe)</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="Net Banking">Net Banking</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="tx-handled">Handled By *</label>
+            <input type="text" id="tx-handled" class="form-control" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="tx-notes">Remarks / Notes</label>
+            <textarea id="tx-notes" class="form-control" rows="3" placeholder="Additional details (e.g. Plan duration, invoice reference...)"></textarea>
+          </div>
+
+          <div style="display: none; color: var(--loss-color); font-size: 0.8rem; margin-top: 8px;" id="form-error-msg">
+            Please fill in all mandatory fields correctly.
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+        <button class="btn btn-primary" id="modal-save-btn" type="submit" form="transaction-form">Save Transaction</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRM DELETE MODAL -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal-content" style="max-width: 400px;">
+      <div class="modal-header" style="border-bottom: none; padding-bottom: 0;">
+        <h2 class="modal-title" style="color: var(--loss-color);">Confirm Deletion</h2>
+        <button class="modal-close" id="delete-modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" style="padding-top: 10px;">
+        <p>Are you sure you want to delete this transaction record? This action cannot be reversed.</p>
+        <div style="margin-top: 15px; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 6px; border: 1px solid var(--border-color);" id="delete-tx-summary">
+          <!-- Text of transaction to delete -->
+        </div>
+      </div>
+      <div class="modal-footer" style="border-top: none;">
+        <button class="btn btn-secondary" id="delete-modal-cancel-btn">Cancel</button>
+        <button class="btn btn-danger" id="delete-modal-confirm-btn">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deferred Scripts -->
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
